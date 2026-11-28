@@ -54,7 +54,7 @@ Ctrl+Q on a modified buffer asks for a second Ctrl+Q.
 .SS Selection
 .TP
 .B Ctrl+A / Ctrl+C / Ctrl+X / Ctrl+V
-Select all / Copy / Cut / Paste (paste filtered).
+Select all / Copy / Cut / Paste.
 Copy and cut also go to the system clipboard through OSC 52, where the terminal accepts it,
 and to the \fCclipboard_copy\fR command if one is set.
 With \fCclipboard_paste\fR set, Ctrl+V pastes what that command prints, or led's own copy when it prints nothing.
@@ -79,7 +79,7 @@ Line numbers.
 Word wrap.
 .TP
 .B F4
-Border on/off. On: the text is inset by one cell inside a box. Off: the text is full-width so xterm block-select copies only text. Paste filter strips \fC| │ ─ ┌┐└┘\fR. Config \fCshow_border\fR, env \fCLED_NO_BORDER=1\fR.
+Border on/off. On: the text is inset by one cell inside a box. Off: the text is full-width so xterm block-select copies only text. Config \fCshow_border\fR, env \fCLED_NO_BORDER=1\fR.
 .SH WHAT WORKS
 .IP \(bu 2
 Data safety, undo/redo (one step per key press, cut, or paste), autosave.
@@ -91,7 +91,7 @@ Editing, selection, clipboard, regex search/replace, Unicode, incremental render
 Syntax highlight for C and C++: reserved words, semicolons, and brackets coloured by nesting depth.
 Comments, strings and character literals, and numbers have colours of their own; a bracket or keyword inside a comment or string does not nest.
 .IP \(bu 2
-Subwindow border + paste-time border filter (replaces \fCtr -d\fR).
+Subwindow border (toggled with F4, off by default).
 .IP \(bu 2
 452 tests.
 .SH WHAT FAILS

@@ -302,6 +302,28 @@ run_clipboard_tests (void)
   free (got);
   editor_handle_input (&ed, 26);
 
+  /* Paste does not strip markdown, diff, table, or box characters. */
+  paste_keys (&ed, "---\r- item\r+added\r| a | b |\r\xe2\x94\x82 quote");
+  test_assert (buffer_num_lines (&ed.model) == 5
+               && line_is (&ed, 0, "---")
+               && line_is (&ed, 1, "- item")
+               && line_is (&ed, 2, "+added")
+               && line_is (&ed, 3, "| a | b |")
+               && line_is (&ed, 4, "\xe2\x94\x82 quote"),
+               "bracketed paste keeps ---, -, +, |, and box glyphs intact");
+  editor_handle_input (&ed, 1);                 /* Ctrl+A */
+  editor_handle_input (&ed, 3);                 /* Ctrl+C */
+  editor_handle_input (&ed, 26);                /* undo paste */
+  editor_handle_input (&ed, 22);                /* Ctrl+V */
+  test_assert (buffer_num_lines (&ed.model) == 5
+               && line_is (&ed, 0, "---")
+               && line_is (&ed, 1, "- item")
+               && line_is (&ed, 2, "+added")
+               && line_is (&ed, 3, "| a | b |")
+               && line_is (&ed, 4, "\xe2\x94\x82 quote"),
+               "Ctrl+C and Ctrl+V keep ---, -, +, |, and box glyphs intact");
+  editor_handle_input (&ed, 26);
+
   /* A paste while a prompt is open goes into the prompt. */
   buffer_insert_line (&ed.model, 1, "find me here");
   editor_handle_input (&ed, 31);                /* Ctrl+/ */

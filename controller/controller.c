@@ -748,22 +748,19 @@ static void handle_copy (int ch, InputContext *ctx)
     set_clipboard (ctx, range_text (ctx->buf, row, col, row, linelen));
 }
 
-/* Insert text at the cursor as one undo step. Border characters picked
- * up by a terminal's block select are filtered out first. */
+/* Insert text at the cursor as one undo step, without modifying it. */
 static void
 paste_text (InputContext *ctx, const char *text)
 {
   if (!text || !*text)
     return;
-  char *filtered = border_filter_dup (text);
-  const char *to_insert = filtered ? filtered : text;
-  size_t n = strlen (to_insert);
+  size_t n = strlen (text);
   int line = *ctx->cursor_line;
   int col = *ctx->cursor_col;
   int len = buffer_get_line_length (ctx->buf, line);
   if (col > len)
     col = len;
-  if (n > 0 && buffer_insert_text (ctx->buf, line, col, to_insert) == 0)
+  if (n > 0 && buffer_insert_text (ctx->buf, line, col, text) == 0)
     {
       if (ctx->ed)
         {
@@ -780,9 +777,9 @@ paste_text (InputContext *ctx, const char *text)
       for (size_t i = 0; i < n; i++)
         {
           if (record)
-            push_change (&ctx->ed->undo_stack, true, line, col, to_insert[i],
+            push_change (&ctx->ed->undo_stack, true, line, col, text[i],
                          i > 0);
-          if (to_insert[i] == '\n')
+          if (text[i] == '\n')
             {
               line++;
               col = 0;
@@ -793,8 +790,6 @@ paste_text (InputContext *ctx, const char *text)
       *ctx->cursor_line = line;
       *ctx->cursor_col = col;
     }
-  if (filtered)
-    free (filtered);
 }
 
 static void handle_paste (int ch, InputContext *ctx)
